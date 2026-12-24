@@ -28,6 +28,20 @@ SynthDef(\sunfm2, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 }).add;
 );
 
+(
+SynthDef(\sawvlip, { arg out=0, amp=0.1, gate=1, pan=0, freq=200;
+	var sig;
+	var env1, env2, env3, env4, env5, env6, env7, env8;
+	env1 = EnvGen.kr(Env([0,0.002,0.3],[0.1,0.8]), 1);
+	sig = LFSaw.ar(freq * SinOsc.ar((1..8)/10 * \fmfr.kr(1), mul:\fmamp.kr(2.001) * env1, add:1));
+	sig = RLPF.ar(sig, ( \lpf.kr(1000.1) ).clip(20,20000), \rq.kr(0.5));
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	sig = Pan2.ar(sig, pan, amp).mean;
+	Out.ar(out, sig);
+}).add;
+);
+
+
 
 //////////////////////////////////
 //////////////////////////////////
@@ -330,6 +344,9 @@ Pdef(\part, Pdef(\suncdrums1,
 				1,0,0,1, 1,0,1,1,
 				0,1,1,0, 1,0,1,1,
 			],inf).coin.not,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
 			\dur, 1/8,
 			\gain, 0.11,
 		),
@@ -346,6 +363,9 @@ Pdef(\part, Pdef(\suncdrums1,
 			\dur, 1/8,
 			\gain, 0.11/2 * Pseq([
 				1,1,1,1, 1,1,1/2,1/2,
+			],inf),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
 			],inf),
 		),
 		Pbind(
@@ -504,6 +524,9 @@ Pdef(\part, Pdef(\suncdrums2,
 				0,1,1,0, 1,0,1,1,
 			],inf).coin.not,
 			\dur, 1/8,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
 			\gain, 0.11,
 		),
 		Pbind(
@@ -524,6 +547,9 @@ Pdef(\part, Pdef(\suncdrums2,
 				1,1,0,1, 0,1,1,1,
 				0,1,0,1, 1,1,0,1,
 			],inf).coin.not,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
 			\dur, 1/8,
 			\gain, 0.11/2 * Pseq([
 				1,1,1,1, 1,1,1/2,1/2,
@@ -704,18 +730,6 @@ Pdef(\part2, Pdef(\suncblock1,
 );
 
 
-(
-SynthDef(\sawvlip, { arg out=0, amp=0.1, gate=1, pan=0, freq=200;
-	var sig;
-	var env1, env2, env3, env4, env5, env6, env7, env8;
-	env1 = EnvGen.kr(Env([0,0.002,0.3],[0.1,0.8]), 1);
-	sig = LFSaw.ar(freq * SinOsc.ar((1..8)/10 * \fmfr.kr(1), mul:\fmamp.kr(2.001) * env1, add:1));
-	sig = RLPF.ar(sig, ( \lpf.kr(1000.1) ).clip(20,20000), \rq.kr(0.5));
-	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
-	sig = Pan2.ar(sig, pan, amp).mean;
-	Out.ar(out, sig);
-}).add;
-)
 
 (
 Pdef(\part2, Pdef(\suncblock2, 
@@ -743,7 +757,9 @@ Pdef(\part2, Pdef(\suncblock2,
 				0,0,0,0, 0,0.1,0,0.1,
 				8,0,0,0, 0,0,0,0,
 			],inf),
-			\rlpf, ~pmodenv.(Pseq([1001,7000,100],1).stutter(2) + Pseq([0,1300]), 8).loop,
+			//\rlpf, ~pmodenv.(Pseq([1001,7000,100],1).stutter(2) + Pseq([0,1300]), 8).loop,
+			//\lpf, 3800,
+			//\lpf, ~pmodenv.(Pseq([1001,7000,100],1).stutter(2) + Pseq([0,1300]), 8).loop,
 			\rq, 0.1,
 			\adsr, Pseq([
 				Pfunc({ arg ev;
@@ -759,7 +775,16 @@ Pdef(\part2, Pdef(\suncblock2,
 		),
 		Pmono(\fx_fatecho,
 			\inbus, BusDef(\bfx1, \audio),
+			\out, BusDef(\bfx12, \audio),
 			\addAction, \addToTail,
+			\lag, 0.0009,
+			\dur, 1,
+		),
+		Pmono(\fx_brf,
+			\inbus, BusDef(\bfx12, \audio),
+			\addAction, \addToTail,
+			\brf, 1000,
+			//\rq, 0.5,
 			\lag, 0.0009,
 			\dur, 1,
 		),
@@ -851,6 +876,9 @@ Pdef(\part3, Pdef(\suncblock2b,
 				1,1,1,1, 1,1,1,1,
 				1,1,1,1, 4,1,1/2,1,
 			],inf) * 0.8,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
 			\speed, ~pmodenv.(Pseq([1,1.32],1), 31).loop,
 			\isRest, Pseq([
 				Pseq([

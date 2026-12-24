@@ -1653,6 +1653,87 @@ Pdef(\part, Pdef(\zedpart,
 )).play;
 );
 
+///// gregrain with rand in pos
+
+(
+	// with normalizer
+	// and posrand
+SynthDef(\gregrain_rand, { arg out=0, gate=1, amp=0.1, pan=0, freq=200, mbufnum, pitch_stretch=1, pos=0, gdur=0.1;
+	var sig, clk;
+	var sig1, sig2, sig3, sig4, sig5, sig6, sig7, sig8;
+	clk = Impulse.ar(freq);
+	pan = Dwhite(-1,1,inf)*\panrand.kr(0.04) + pan;
+	pos = Dwhite(0,\posrand.kr(0.01),inf) + pos;
+	sig = TGrains.ar(2, clk, mbufnum, pitch_stretch, pos % BufDur.kr(mbufnum), gdur, pan, 1);
+	sig = HPF.ar(sig, \hpf.kr(180));
+	sig = LPF.ar(sig, \lpf.kr(18000));
+	sig1 = Normalizer.ar(sig);
+	sig = SelectX.ar(\normmix.kr(1), [sig, sig1]);
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	sig = sig * amp;
+	Out.ar(out, sig);
+}).add;
+)
+
+
+(
+// infinite voice
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+		Pbind(
+			\instrument, \gregrain_rand,
+			//\mbufnum, BufDef.mono('voices/feynman.flac'),
+			\mbufnum, BufDef.mono('voices/monodie.flac'),
+			\pos, Pseq([0.9,2,3,4],inf),
+			\gdur, PmodEnv(Pseq([0.3,0.09],1), 8).loop,
+			\normmix, 0,
+			\gdur, 0.2,
+			\posrand, 0.05,
+			\note, Pstep(Pseq([
+				0,4,2,
+			],inf),1),
+			\adsr, Pseq([
+				[ Env.adsr(2.1,0.1,0.8,1.1, 1,3) ],
+			],inf),
+			\legato, 1,
+			\dur, 2,
+			\amp, 0.1,
+		),
+
+	])
+)).play;
+);
+
+(
+// infinite cymbal
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+		Pbind(
+			\instrument, \gregrain_rand,
+			//\mbufnum, BufDef.mono('voices/feynman.flac'),
+			//\mbufnum, BufDef.mono(~buflib.hat[~buflib.hat.size.rand.debug("h")].value.path),
+			\mbufnum, BufDef.mono(~buflib.hat[1556].value.path),
+			\pos, 0.04,
+			\gdur, PmodEnv(Pseq([0.3,0.09],1), 8).loop,
+			\normmix, 0,
+			\gdur, 0.2,
+			\posrand, 0.05,
+			\note, Pstep(Pseq([
+				0,4,2,
+			],inf),1),
+			\adsr, Pseq([
+				[ Env.adsr(2.1,0.1,0.8,1.1, 1,3) ],
+			],inf),
+			\legato, 1,
+			\dur, 2,
+			\amp, 0.1,
+		),
+
+	])
+)).play;
+);
 
 ///////////////////////// auto breakbeat loop
 ~t = 165/4/60; TempoClock.default.tempo = ~t;

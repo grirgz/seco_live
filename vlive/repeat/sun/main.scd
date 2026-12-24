@@ -470,3 +470,56 @@ SynthDef(\zed, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 thisThread.randSeed = 1
 thisThread.randSeed
 thisThread.randData
+
+
+(
+SynthDef(\doneTest, {
+    var out;
+    out = SinOsc.ar(440, 0, EnvGen.kr(Env.perc));
+    DetectSilence.ar(out, doneAction: 0);
+    Out.ar(0, out);
+}
+).add;
+)
+
+Synth(\doneTest);
+
+(
+SynthDef(\doneTest, {
+    var out;
+	var doneFlag;
+    out = SinOsc.ar(440, 0, EnvGen.kr(Env.perc));
+    doneFlag = DetectSilence.ar(out, doneAction: 0);
+	Done.kr(doneFlag).poll;
+    Out.ar(0, out);
+}
+).add;
+)
+
+(
+SynthDef(\doneTest, {
+    var out;
+    out = SinOsc.ar(440, 0, EnvGen.kr(Env.perc));
+    DetectSilence.ar(out, doneAction: 0).poll;
+    Out.ar(0, out);
+}
+).add;
+)
+
+ServerMeterView
+
+
+FileDialog({ "ok".postln; }, nil, 0, 0, true, "/tmp")
+
+
+(
+Pbind(
+	\instrument, \default,
+	\freq, ~pmodsynth.({ SinOsc.kr(1).range(300,500)  }),
+	\dur, 1,
+	\amp, 0.1,
+).play;
+)
+
+\c0
+Bus.control(s, 1).asMap.asCompileString

@@ -463,7 +463,7 @@ SynthDef(\stepchord, { arg out=0, amp=0.1, gate=1, pan=0, freq=200;
 );
 
 (
-Pdef(\part1, Pdef(\demomo, 
+Pdef(\part, Pdef(\demomo, 
 	Ppar([
 		Pbind(
 			\instrument, \stepchord,
@@ -631,7 +631,7 @@ SynthDef(\serenity, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 );
 
 (
-Pdef(\zed, 
+Pdef(\part, 
 	Pbind(
 		\instrument, \serenity,
 		\degree, Pseq([0,3,2,1],inf),
@@ -750,7 +750,7 @@ SynthDef(\pluckym, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 );
 
 (
-Pdef(\demo, Pdef(\demozed, 
+Pdef(\part, Pdef(\demozed, 
 	Ppar([
 		Pbind(
 			\instrument, \plucky,
@@ -796,7 +796,7 @@ Pdef(\demo, Pdef(\demozed,
 );
 
 (
-Pdef(\demo, Pdef(\demozed, 
+Pdef(\part, Pdef(\demozed, 
 	Ppar([
 		Pbind(
 			\instrument, \pluckym,
@@ -1359,7 +1359,7 @@ SynthDef(\pulsepad, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 	mod1 = SinOsc.ar(freq/2) * 40;
 	sig1 = LFPulse.ar(freq + mod1 * ((0..7)/7 - 0.5 * \fspread.kr(0.02) + 1)).bipolar;
 	sig2 = LFPulse.ar(freq/2 + mod1 * ((0..7)/7 - 0.5 * \fspread.kr(0.02) + 1)).bipolar;
-	sig3 = LFPulse.ar(freq + mod1) * EnvGen.kr(Env([0,1,0],[0.01,0.08]), Impulse.kr((freq % 4 ).poll));
+	sig3 = LFPulse.ar(freq + mod1) * EnvGen.kr(Env([0,1,0],[0.01,0.08]), Impulse.kr((freq % 4 )));
 	sig = sig1 + ( sig2 * 0.3) + sig3  /2;
 	env1 = EnvGen.kr(\lpenv.kr(Env([0,1,0],[0.4,1.8])), 1);
 	sig = RLPF.ar(sig, \lpf.kr(1000) * (env1 * \lpenvamt.kr(3.2) + 1), \rq.kr(0.5));
@@ -1380,7 +1380,7 @@ Pdef(\part, Pdef(\zedpart,
 				Pser([2,5,10],16*4),
 			],inf),
 			\octave, 6,
-			\fspread, Pseg(Pseq([0.001,0.05],1),4).loop,
+			\fspread, Pseg(Pseq([0.001,0.05],1),8).loop,
 			\adsr, Pseq([
 				[ Env.adsr(1.1,0.1,0.8,4/~t) ],
 			],inf),
@@ -1432,6 +1432,171 @@ Pdef(\part, Pdef(\zedpart,
 				[0,5,9],
 			],inf),
 			\dur, 4,
+			\amp, 0.1,
+		),
+		
+	])
+)).play;
+);
+
+////////////// fmcubpad
+
+
+(
+// was funfm1 from sun123
+SynthDef(\fmcubpad1, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
+	var sig;
+	var modEnv3 = EnvGen.kr(Env([1,0.3,0.1,0],[0.4,0.5,0.8], 2), 1);
+	var modEnv2 = EnvGen.kr(Env([1,0.3,1,0],[0.1,3.1,0.8], -2), 1);
+	var modEnv1 = EnvGen.kr(Env([0,0.3,1,0],[1.1,2.1,0.8], 2), 1);
+	var mod3 = LFCub.ar(freq * [1,1.01] * \mratio3.kr( 4 )) * freq * \index3.kr(0.5) * ( modEnv3+0 );
+	var mod2 = LFCub.ar(freq * \mratio2.kr( 1/2 ) + mod3) * freq * \index2.kr(2) * modEnv2;
+	var mod = SinOsc.ar(freq * \mratio.kr( 1/2 ) + mod3) * freq * \index.kr(1) * modEnv1;
+	sig = SinOsc.ar(freq * [1.01,1]* \cratio.kr(1) + mod + mod2);
+	sig = sig + LFCub.ar(freq * \cratio2.kr(1/2) + mod3,mul:0.5);
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	//sig = Pan2.ar(sig, pan, amp);
+	sig = Splay.ar(sig, \spread.kr(0.8), amp, pan);
+	Out.ar(out, sig);
+}).add;
+);
+
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\instrument, \fmcubpad1,
+			\note, Pseq([
+				[0,4,7,12],
+				[-3,0,4,7,12],
+				[-5+12,-3,2+12,5],
+				[-5+12,-1,2+12,5],
+			],inf),
+			\index, PmodEnv(Pseq([0.03,2],inf),8,\exp),
+			//\index, 2,
+			//\mratio2, 4,
+			\adsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,1.1) ],
+			],inf),
+			\legato, 0.5,
+			\mratio, 1/2,
+			\octave, 5,
+			\dur, 2/1,
+			\amp, 0.1,
+		),
+		
+	])
+)).play;
+);
+
+(
+SynthDef(\fmcubpad2, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
+	var sig;
+	var modEnv3 = EnvGen.kr(Env([1,0.3,0.1,0],[0.4,0.5,8.8], 2), 1);
+	var modEnv2 = EnvGen.kr(Env([1,0.3,1,0],[0.1,3.1,8.8], -2), 1);
+	var modEnv1 = EnvGen.kr(Env([0,0.3,1,0],[1.1,2.1,8.8], 2), 1);
+	var mod3 = LFCub.ar(freq * [1,1.01] * \mratio3.kr( 4 )) * freq * \index3.kr(0.5) * ( modEnv3+0 );
+	var mod2 = LFCub.ar(freq * \mratio2.kr( 1/2 ) + mod3) * freq * \index2.kr(6) * modEnv2;
+	var mod = SinOsc.ar(freq * \mratio.kr( 1/2 ) + mod3) * freq * \index.kr(1) * modEnv1;
+	var bpenv;
+	var osig;
+	sig = SinOsc.ar(freq * [1.01,1]* \cratio.kr(1) + mod + mod2);
+	sig = sig + LFCub.ar(freq * \cratio2.kr(1/2) + mod3,mul:0.5);
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	osig = sig;
+	4.do { arg idx;
+		sig = BRF.ar(sig, freq*( idx+1 ) * LFNoise1.ar(0.1,mul:0.05,add:1),0.9 * XLine.kr(0.01,1,\fldur.kr(4)));
+	};
+	sig = SelectX.ar(\brmix.kr(0.5), [osig, sig]);
+	//sig = Pan2.ar(sig, pan, amp);
+	sig = Splay.ar(sig, \spread.kr(0.8), amp, pan);
+	Out.ar(out, sig);
+}).add;
+);
+
+(
+// very nice
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\instrument, \fmcubpad2,
+			\note, Pseq([
+				[0,4,7,12],
+				[-3,0,4,7,12],
+				[-5+12,-3,2+12,5],
+				[-5+12,-1,2+12,5],
+			],inf),
+			\index, PmodEnv(Pseq([0.03,2],inf),8,\exp),
+			\index2, PmodEnv(Pseq([0.03,2,6],inf),8,\exp),
+			\brmix, PmodEnv(Pseq([0.03,1],inf),32,\exp),
+			//\index, 2,
+			//\mratio2, 4,
+			\adsr, Pseq([
+				[ Env.adsr(1.4,0.1,0.8,2.1,1,[2,-2,-2]) ],
+			],inf),
+			\legato, 0.5,
+			\mratio, 1/2,
+			\octave, 5,
+			\dur, 2/1,
+			\amp, 0.1,
+		),
+		
+	])
+)).play;
+);
+
+(
+SynthDef(\fmcubpad3, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
+	var sig;
+	var modEnv3 = EnvGen.kr(Env([1,0.3,0.1,0],[0.4,0.5,8.8], 2), 1) * 0 + 1;
+	var modEnv2 = EnvGen.kr(Env([1,0.3,1,0],[0.1,3.1,8.8], -2), 1);
+	var modEnv1 = EnvGen.kr(Env([0,0.3,1,0],[1.1,2.1,8.8], 2), 1);
+	var mod3 = SinOsc.ar(freq * [1,1.01] * \mratio3.kr( 1 ) + 8) * freq * \index3.kr(0.1) * ( modEnv3*1 );
+	var mod2 = SinOsc.ar(freq * \mratio2.kr( 1 ) + mod3) * freq * \index2.kr(1.00) * modEnv2;
+	var mod = SinOscFB.ar(freq * \mratio.kr( 1 ) * 0.midiratio + mod3, 8.9) * freq * \index.kr(0.20) * modEnv1;
+	var bpenv;
+	var osig;
+	sig = LFPulse.ar(freq * [1.0001,1]* \cratio.kr(1) + mod + mod2).bipolar;
+	sig = sig + SinOsc.ar(freq * [1.0001,1]* \cratio.kr(1) + mod + mod2, mul:0.3);
+	//sig = LFSaw.ar(freq * [1.0001,1]* \cratio.kr(1));
+	sig = sig + (1.3 * sig.clip(0.3).tanh) * 0.5;
+	//sig = sig + LFCub.ar(freq * \cratio2.kr(1/2) + mod3,mul:0.5);
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	osig = sig;
+	4.do { arg idx;
+		sig = BRF.ar(sig, freq*( idx+1 ) * LFNoise1.ar(0.1,mul:0.05,add:1),0.9 * XLine.kr(0.01,1,4));
+	};
+	sig = SelectX.ar(\brmix.kr(0), [osig, sig]);
+	//sig = Pan2.ar(sig, pan, amp);
+	sig = Splay.ar(sig, \spread.kr(0.8), amp, pan);
+	Out.ar(out, sig);
+}).add;
+);
+
+(
+// more upper harms
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\instrument, \fmcubpad3,
+			\note, Pseq([
+				[0,4,7,12],
+				[-3,0,4,7,12],
+				[-5+12,-3,2+12,5],
+				[-5+12,-1,2+12,5],
+			],inf),
+			//\index, PmodEnv(Pseq([0.03,2],inf),8,\exp),
+			//\index2, PmodEnv(Pseq([0.03,2,6],inf),8,\exp),
+			//\brmix, PmodEnv(Pseq([0.03,1],inf),32,\exp),
+			//\index, 2,
+			//\mratio2, 4,
+			\adsr, Pseq([
+				[ Env.adsr(1.4,0.1,0.8,2.1,1,[2,-2,-2]) ],
+			],inf),
+			\legato, 0.5,
+			//\mratio, 1/2,
+			\octave, 5,
+			\dur, 2/1,
 			\amp, 0.1,
 		),
 		

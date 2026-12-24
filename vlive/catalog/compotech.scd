@@ -2544,3 +2544,42 @@ Pdef(\part, Pdef(\zedpart,
 	])
 )).play;
 );
+
+//////////////// Pmono composition
+
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pmono(\default)<>
+		Pbind(
+			\note, Pseq([
+				0,3,
+			],inf),
+			\dur, 1,
+		)
+		
+	])
+)).play;
+);
+
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\note, Pseq([
+				0,3,
+			],inf),
+			\dur, 1,
+		)
+		<> Pmono(\default)
+		
+	])
+)).play;
+);
+
+~p = Pbind(\note, Pwhite(0,3,inf));
+~m = Pmono(\default);
+Pdef(\pat, ~p <> ~m).play; // <> is Pchain, which merge the keys of the two patterns
+Pdef(\pat, Pbindf(~p, \dur, 1/2) <> ~m).play;
+Pdef(\pat, Pbindf(~p, \dur, 1/2).finDur(4) <> ~m).play;
+

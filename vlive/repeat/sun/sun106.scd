@@ -26,7 +26,7 @@ SynthDef(\snappad, {
 	snd = snd * Env.asr(\at.kr(3), \sustainlevel.kr(1), \rel.kr(3), -4).ar(Done.freeSelf, \gate.kr(1));
 	Out.ar(\out.kr(0), Balance2.ar(snd[0], snd[1], \pan.kr(0), \amp.kr(0.1)));
 }).add;
-)
+);
 (
 SynthDef(\fxsoftener, { arg out=0, gate=1;
 	var sig;
@@ -225,7 +225,7 @@ Pdef(\part, Pdef(\zedpart,
 
 (
 // add chords
-Pdef(\part, Pdef(\zedpart, 
+Pdef(\part, Pdef(\apart1, 
 	Ppar([
 		Pbind(
 			\instrument, \playersec_hlpf,
@@ -396,7 +396,7 @@ Pdef(\part, Pdef(\zedpart,
 
 (
 // add bass
-Pdef(\part, Pdef(\zedpart, 
+Pdef(\part, Pdef(\apart2, 
 	Ppar([
 		Pbind(
 			\instrument, \playersec_hlpf,
@@ -649,7 +649,7 @@ Pdef(\part).reset;
 );
 (
 // vary cymbal
-Pdef(\part, Pdef(\zedpart, 
+Pdef(\part, Pdef(\apart3, 
 	Ppar([
 		Pbind(
 			\instrument, \playersec_hlpf,
@@ -878,7 +878,7 @@ Pdef(\part, Pdef(\zedpart,
 
 (
 // add vbreak
-Pdef(\part, Pdef(\zedpart, 
+Pdef(\part, Pdef(\apart4, 
 	Ppar([
 		Pbind(
 			\instrument, \playersec_hlpf,
@@ -1179,6 +1179,154 @@ Pdef(\part, Pdef(\zedpart,
 )).play;
 );
 
+(
+/////////
+////////// main 1
+Pdef(\part, Pdef(\main1, 
+	Pseq([
+		Pfindur(4, Pdef(\apart1)),
+		//Pfindur(8, Pdef(\apart2)),
+		Pfindur(4, Pdef(\apart3)),
+		Pfindur(16, Pdef(\apart4)),
+		//Pfindur(16, Pdef(\partpianob)),
+		Pfindur(16, Pdef(\partpianoc)),
+		Pfindur(32, Pdef(\apart4)),
+		
+	])
+)).play;
+);
+
+////// find melo
+
+
+(
+Pdef(\part, Pdef(\bass1, 
+	Ppar([
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],4*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],4*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,3,7,-5,-4,7,-5,7,
+				],4*8),
+				Pser([
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-4,1,-5,1,3,-5,3,
+				],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+		),
+		
+	])
+)).play;
+);
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+
+		Pdef(\bass1),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				[0,3,7,12],
+				[-1,3,7,13],
+			],inf).stutter(8*2),
+			\strum, 1/8/4 * Pseq([
+				1,1,0.2,1.2,2,1,4,1,
+				1,1,2,1.2,2,1,4,1,
+				1,1,1,1,2,2,2,1,
+			],inf),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
+			\legato, 0.2,
+			\octave, 5,
+			\dur, 1/8,
+			\amp, 0.1/2,
+		),
+	])
+)).play;
+);
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+
+		Pdef(\bass1),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				Pser([
+					0,0,1,0,
+					3,7,1,0,
+				],8*8),
+				Pser([
+					-1,-1,1,-1,
+					8,7,1,-1,
+				],8*8),
+				Pser([
+					0,3,7,12,
+				],8*4),
+				Pser([
+					-1,3,7,13,
+				],8*4),
+			],inf),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
+			\legato, 0.2,
+			\octave, 5,
+			\dur, 1/8/2,
+			\amp, 0.1/2,
+		),
+	])
+)).play;
+);
+
 /////
 (
 // add bass 2
@@ -1313,6 +1461,7 @@ Pdef(\part, Pdef(\zedpart,
 );
 
 (
+// chords: [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
 Pdef(\part, Pdef(\zedpart, 
 	Ppar([
 		Pbind(
@@ -1689,7 +1838,841 @@ Pdef(\part, Pdef(\zedpart,
 )).play;
 );
 
-//// play with chords
+////////// adapt to bass 1
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\instrument, \playersec_hlpf,
+			\bufnum, ~buflib.kick[1357].value,
+			//\bufnum, ~buflib.kick[~buflib.kick.size.rand.debug("k")].value,
+			\lpfmix, 1,
+			\lpf, 1000,
+			\isRest, Pseq([
+				1,0,0,0, 1,0,0,0,
+			],inf).coin.not,
+			\dur, 1/8,
+			\gain, 0.1,
+		),
+		Pbind(
+			\instrument, \playersec_hlpf,
+			\bufnum, ~buflib.hat[1362].value,
+			//\bufnum, ~buflib.hat[~buflib.hat.size.rand.debug("h")].value,
+			\isRest, Pseq([
+				0,0,1,0, 0,0,1,0,
+			],inf).coin.not,
+			\hpfmix, 1,
+			\hpf, PmodEnv(Pseq([4000,1],1), 8).loop,
+			\legato, 2,
+			\dur, 1/8,
+			\gain, 0.11,
+		),
+		Pbind(
+			\instrument, \playerbalancesec,
+			//\bufnum, ~buflib.hat[1846].value,
+			\bufnum, ~buflib.hat[1793].value,
+			//\bufnum, ~buflib.hat[~buflib.hat.size.rand.debug("h")].value,
+			\isRest, Pseq([
+				0,0,0,0, 0,0,0,0,
+				0,0,0,0, 0,1,0,0,
+			],inf).coin.not,
+			\legato, 4,
+			\pan, 0.5,
+			\dur, 1/8,
+			\gain, 0.08,
+		),
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\rq, 0.5,
+			\note, Pseq([
+				0,-1,0,0,
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0,0,1, 0,0,1,0,
+				0,1,0,0, 1,0,0,1,
+			],inf).coin.not,
+			\amp, 0.1/4,
+			\legato, 1/2,
+			\legato, Pseq([
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1),
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		
+	])
+)).play;
+);
+
+(
+// simple paste
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],4*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],4*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,3,7,-5,-4,7,-5,7,
+				],4*8),
+				Pser([
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-4,1,-5,1,3,-5,3,
+				],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+		),
+		// [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1),
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+	])
+)).play;
+);
+
+(
+// try 1
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			// chords: [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],2*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],2*8),
+				//Pseq([
+					//0,0,-1,0,
+					
+				//],inf),
+				Pser([
+					7,3,0, -1,0,0, -1,0,
+				],2*8),
+				//Pser([
+					//7,2,0, 7,2,0, 7,2,
+				//],2*8),
+				//Pser([
+					//7,1,0, 7,2,0, 7,0,
+				//],2*8),
+				//Pser([
+					//7,3,0, 7,3,0, 7,3,
+				//],2*8),
+				//Pser([
+					//8,3,-1, 0,0,-1, 0,3,
+				//],2*8),
+				Pser([
+					10,3,0, -2,0,0, -2,0,
+				],2*8),
+				//Pser([
+					//-5,0,2,-5,0,2,-5,2,
+					//-5,0,2,-5,0,2,-5,2,
+					//-5,0,3,-5,0,3,-5,3,
+					//-5,3,7,-5,-4,7,-5,7,
+				//],4*8),
+				//Pser([
+					//-5,-1,0,-5,-1,0,-5,3,
+					//-5,-1,0,-5,-1,0,-5,3,
+					//-5,-1,0,-5,-1,0,-5,3,
+					//-5,-4,1,-5,1,3,-5,3,
+				//],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				Pseq([
+					1.7, 0.0, 0.2, 0.2,
+					2.7, 0.0, 0.2, 0.5,
+					0.7, 0.7, 0.0, 0.5,
+					2.7, 0.0, 0.2, 0.5,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+			\isRest, true,
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2)-3,
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2)-3,
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2)-3,
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1)-3,
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+	])
+)).play;
+);
+
+(
+// try 2
+Pdef(\part, Pdef(\partpiano, 
+	Ppar([
+		
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],2*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+				],2*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],4*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,3,7,-5,-4,7,-5,7,
+				],4*8),
+				Pser([
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-4,1,-5,1,3,-5,3,
+				],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+		),
+		// [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1),
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+	])
+)).play;
+);
+
+(
+// try 2 slower
+Pdef(\part, Pdef(\partpianob, 
+	Ppar([
+		
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],2*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+				],2*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],4*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,3,7,-5,-4,7,-5,7,
+				],4*8),
+				Pser([
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-4,1,-5,1,3,-5,3,
+				],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/6,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+		),
+		// [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1),
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+	])
+)).play;
+);
+
+(
+// try 2 change bass
+Pdef(\part, Pdef(\partpianoc, 
+	Ppar([
+		
+		Pbind( // bass
+			\instrument, \oscfmpad,
+			\fspread, 0.0010000000474975,
+			\fmadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1) ],
+			],inf),
+			\fmadsramt, 1.0,
+			\fmf, 1.0001,
+			\fmoscmix, 0.0,
+			\fma, 4.7,
+			\oscmix, Pseg(Pseq([0,1/3],inf),8),
+			\spread, 0.10000000149012,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.01,0.4,0.4,0.1) ],
+			],inf),
+			\lpadsramt, 6.0,
+			\lpf, 100.0,
+			\lpf, PmodEnv(Pseq([70,120,500],1), 8).loop,
+			\rq, 0.5,
+			\note, Pseq([
+				Pser([
+					7,3,0, 7,3,0, 7,3,
+				],2*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+				],2*8),
+				Pser([
+					7,3,-1, 7,3,-1, 7,3,
+				],4*8),
+				Pser([
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,0,3,-5,0,3,-5,3,
+					-5,3,7,-5,-4,7,-5,7,
+				],4*8),
+				Pser([
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-1,0,-5,-1,0,-5,3,
+					-5,-4,1,-5,1,3,-5,3,
+				],4*8),
+			],inf)-4,
+			\octave, 3,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\legato, Pseq([
+				Pseq([
+					1.0, 0.1, 0.1, 0.1, 0.1, 1.1, 0.0, 0.1,
+					1.0, 0.1, 0.1, 0.1, 0.1, 1.1, 0.1, 0.2,
+					1.0, 0.0, 0.4, 0.4, 0.1, 1.1, 0.8, 0.2,
+				],inf),
+				Pseq([
+					0.8, 0.4, 0.8, 0.4,
+					0.8, 0.4, 0.8, 0.4,
+					1.8, 0, 1.8, 0,
+					0.8, 0.4, 0.8, 0.4,
+					0.8, 0.4, 0.8, 0.4,
+					3.8, 0, 0, 0,
+					0.8, 0.4, 0.8, 0.4,
+					2.8, 0, 0, 0.2,
+				],inf),
+				Pseq([
+					0.8, 0.2, 0.8, 0.8,
+					0.1, 0.8, 0.8, 0.8,
+					0.8, 0.1, 0.8, 0.8,
+					0.1, 0.8, 0.8, 0.8,
+				],inf),
+				Pseq([
+					0.7,
+					0.7,
+					1.0,
+				],inf),
+				3,0,0,1, 0,0,1,0,
+				0,1,0,0, 2,0,1/2,1,
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.01) ],
+				[ Env.adsr(0.01,0.1,0.8,0.51) ],
+			],inf),
+		),
+		// [12,3,8], [2,5,8], [1,4,10], [0, 3, 8]
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				8,5,4,3,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				3,2,1,0,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				12,8,10,8,
+				//10,11,10,12,
+			],inf).stutter(8*2),
+			\octave, 5,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				15,14,
+				10,11,10,12,11,
+				0,0,8,12,
+			],inf).stutter(1),
+			\octave, 6,
+			\dur, 1/8,
+			\isRest, Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			]/2,inf).coin.not,
+			\amp, 0.1/2 * Pseq([
+				1,0.4,0.4,0.4, 0.4,0.4,0.4,0.4,
+			],inf),
+		),
+	])
+)).play;
+);
+
+//////////// play with chords
 (
 Pdef(\part, Pdef(\bdrums1, 
 	Ppar([

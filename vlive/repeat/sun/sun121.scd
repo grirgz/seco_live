@@ -343,6 +343,7 @@ Pdef(\part, Pdef(\zedpart,
 			\dur, 1/8,
 			\amp, 0.1,
 			\out, BusDef(\sendbus1, \audio),
+			\isRest, true,
 		),
 		Pbind(\lag, 0.04) <>
 		Ppar([

@@ -385,7 +385,7 @@ Pdef(\pluck, Pbind(
 	],inf),
 	\octave, 3,
 	\decay, 100,
-	\coef, Pseg(Pseq((1..10)/10,inf),1),
+	\coef, Pseg(Pseq((1..10)/10,inf),16),
 	//\coef, 0.01,
 	\dur, 4,
 	\amp, 0.1

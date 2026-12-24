@@ -1,3 +1,4 @@
+// experiment with tiling
 
 ~img = Image.open("~/Images/sc/truchet1.png")
 (

@@ -76,6 +76,18 @@ SynthDef(\wuw, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 }).add;
 );
 
+(
+SynthDef(\bassnono, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
+	var sig;
+	var mod1, mod2, mod3, mod4, mod5, mod6, mod7, mod8;
+	mod1 = SinOsc.ar(freq)  *\moda.kr(110);
+	sig = LFPulse.ar(freq + mod1);
+	sig = RLPF.ar(sig, \lpf.kr(700), \rq.kr(0.5));
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	sig = Pan2.ar(sig, pan, amp);
+	Out.ar(out, sig);
+}).add;
+);
 ///////////////////////////////
 
 
@@ -832,18 +844,6 @@ Pdef(\part, Pdef(\zedpart,
 )).play;
 );
 
-(
-SynthDef(\bassnono, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
-	var sig;
-	var mod1, mod2, mod3, mod4, mod5, mod6, mod7, mod8;
-	mod1 = SinOsc.ar(freq)  *\moda.kr(110);
-	sig = LFPulse.ar(freq + mod1);
-	sig = RLPF.ar(sig, \lpf.kr(700), \rq.kr(0.5));
-	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
-	sig = Pan2.ar(sig, pan, amp);
-	Out.ar(out, sig);
-}).add;
-);
 
 (
 Pdef(\part, Pdef(\zedpart, 

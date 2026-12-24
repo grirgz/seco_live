@@ -244,7 +244,15 @@ WindowDef(\rdngui, { arg def, model;
 
 	def.windowName = model.label;
 	fxview = View.new;
-	fxview.layout = WindowDef(\vertical_paramgroup).asView(Ndef(model.fxkey).asParamGroup);
+	fxview.followChange(model, \refresh, { arg fxv;
+		defer {
+			fxview.removeAll;
+			fxview.layout = WindowDef(\vertical_paramgroup).asView(Ndef(model.fxkey).asParamGroup);
+			if(currentCodeText.notNil) {
+				currentCodeText.string_(model.code);
+			};
+		}
+	});
 	VLayout(
 		VLayout (
 			HLayout(
@@ -269,17 +277,16 @@ WindowDef(\rdngui, { arg def, model;
 					//"kj" == "kj"
 					//me.value(model.code)
 				}),
-				currentCodeText = StaticText.new.string_(model.code).followChange(model, \refresh, { arg me;
-					defer {
-						me.string_(model.code)
-					}
-				}).font_(Font.default.size_(10)).minWidth_(65).mouseDownAction_({ arg view, x, y, modifiers, buttonNumber, clickCount;
-					[view, x, y, modifiers, buttonNumber, clickCount].debug("mouseDownAction");
-					if(clickCount == 2) {
-						"code copied on clipboard".debug(model.code);
-						model.code.asString.pbcopy;
-					}
-				}),
+				currentCodeText = StaticText.new.string_(model.code)
+					.font_(Font.default.size_(10))
+					.minWidth_(65)
+					.mouseDownAction_({ arg view, x, y, modifiers, buttonNumber, clickCount;
+						[view, x, y, modifiers, buttonNumber, clickCount].debug("mouseDownAction");
+						if(clickCount == 2) {
+							"code copied on clipboard".debug(model.code);
+							model.code.asString.pbcopy;
+						}
+					}),
 				BasicButton.new.string_("...").action_({ arg view;
 					// we do not have x and y, it will use view top left corner
 					// there is no model in this example so first argument is nil
@@ -290,8 +297,8 @@ WindowDef(\rdngui, { arg def, model;
 					model.genfx;
 					//currentCodeText.string_(model.code),
 					"gen2".debug;
-					fxview.removeAll;
-					fxview.layout = WindowDef(\vertical_paramgroup).asView(Ndef(model.fxkey).asParamGroup);
+					//fxview.removeAll;
+					//fxview.layout = WindowDef(\vertical_paramgroup).asView(Ndef(model.fxkey).asParamGroup);
 					"gen3".debug;
 				}),
 			
@@ -318,6 +325,7 @@ WindowDef(\rdngui, { arg def, model;
 // TODO
 WindowDef(\rdngui_overlay, { arg def, model, view, popup, x=0, y=0;
     var inview, layout;
+	var rebuildButton;
 	//var popup;
 
     def.windowDo { arg win;
@@ -329,10 +337,18 @@ WindowDef(\rdngui_overlay, { arg def, model, view, popup, x=0, y=0;
     };
     inview = View.new;
 
+	inview.followChange(model, \refresh, {
+		if(rebuildButton.notNil) {
+			rebuildButton.string_("Rebuild %".format(model.code));
+		};
+	});
 
 	layout = VLayout (
-		BasicButton.new.string_("Rebuild").action_({
+		rebuildButton = BasicButton.new.string_("Rebuild %".format(model.code)).action_({
 			model.rebuild;
+		}),
+		BasicButton.new.string_("Gen Fx").action_({
+			model.genfx;
 		}),
 		HLayout (
 			BasicButton.new.string_("Save").action_({

@@ -8,6 +8,8 @@ FileSystemProject.loadOnce("holis/synthdef.scd");
 FileSystemProject.loadOnce("sndlib/buflib.scd");
 )
 
+// todo: some synthdef have DC bias
+
 (
 SynthDef(\sdkick, { |out=0, amp=0.1, pan=0, fratio=1.5, freqpan=0.01, spread=0.08, timeScale=1|
 	var env0, env1, env1m;

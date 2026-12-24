@@ -9,7 +9,8 @@ SynthDef(\sh101, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 	var sig;
 	var lpenv, lpfreq, vcfmod;
 	freq = freq * ( \vcomod.kr(0) + 1 );
-	sig = LFPulse.ar(freq,0,\pwidth.kr(0.5)) * \pulse.kr(0.5);
+	// div by 2 because was not bipolar by error, for backward compat
+	sig = LFPulse.ar(freq,0,\pwidth.kr(0.5)).bipolar/2 * \pulse.kr(0.5); 
 	sig = sig + (LFSaw.ar(freq) * \saw.kr(0.5));
 	lpenv = EnvGen.kr(\lpadsr.kr(Env.adsr(0.01,0.4,0.1,0.8)), gate, doneAction:0) * \envamt.kr(1) + 1;
 	lpfreq = freq * \kbamt.kr(0) + 1;
@@ -56,6 +57,8 @@ SynthDef(\sh101fx, { arg out=0, gate=1, crusher=0, reverb=0, delay=0;
 	delay: \unipolar,
 	delaytime: ControlSpec(0.001,1,\exp),
 ))).add;
+
+////
 
 SynthDef(\rolandsupersaw, { arg out=0, gate=1, amp=0.1, pan=0, freq=200, det=0.75, midside=0.6;
 	var detuneCurve = { |x|

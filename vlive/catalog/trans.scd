@@ -1982,3 +1982,70 @@ Pdef(\part, Pdef(\zedpart,
 	])
 )).play;
 );
+
+//////////////
+// voice + cymbal noise with gregrain
+
+(
+	// with normalizer
+	// and posrand
+SynthDef(\gregrain_rand, { arg out=0, gate=1, amp=0.1, pan=0, freq=200, mbufnum, pitch_stretch=1, pos=0, gdur=0.1;
+	var sig, clk;
+	var sig1, sig2, sig3, sig4, sig5, sig6, sig7, sig8;
+	clk = Impulse.ar(freq);
+	pan = Dwhite(-1,1,inf)*\panrand.kr(0.04) + pan;
+	pos = Dwhite(0,\posrand.kr(0.01),inf) + pos;
+	sig = TGrains.ar(2, clk, mbufnum, pitch_stretch, pos % BufDur.kr(mbufnum), gdur, pan, 1);
+	sig = HPF.ar(sig, \hpf.kr(180));
+	sig = LPF.ar(sig, \lpf.kr(18000));
+	sig1 = Normalizer.ar(sig);
+	sig = SelectX.ar(\normmix.kr(1), [sig, sig1]);
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	sig = sig * amp;
+	Out.ar(out, sig);
+}).add;
+)
+(
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		
+		Pbind(
+			\instrument, \gregrain_rand,
+			//\mbufnum, BufDef.mono(~buflib.hat[~buflib.hat.size.rand.debug("h")].value.path),
+			\mbufnum, BufDef.mono(~buflib.hat[1556].value.path),
+			\pos, 0.04,
+			\gdur, 0.1,
+			\adsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,0.1, 1,3) ],
+			],inf),
+			\legato, 1,
+			\dur, 2,
+			\amp, 0.1,
+			\out, BusDef(\hatramp, \audio),
+		),
+		Pbind(\instrument, \fx_lpf,
+			\inbus, BusDef(\hatramp, \audio),
+			\lpf, PmodEnv(Pseq([5000,19420],1), 1, \exp).loop,
+			\addAction, \addToTail,
+			\legato, 1,
+			\adsr, Pseq([
+				[ Env.adsr(2.1,0.1,0.0,0.1,1,3) ],
+			],inf),
+			\lag, 0.0009,
+			\dur, 2,
+		),
+		Pbind(
+			\instrument, \gregrain_rand,
+			\mbufnum, BufDef.mono('voices/monodie.flac'),
+			\pos, 1,
+			\gdur, 0.1,
+			\adsr, Pseq([
+				[ Env.adsr(2.1,0.1,0.0,0.1, 1,3) ],
+			],inf),
+			\legato, 1,
+			\dur, 2,
+			\amp, 0.1,
+		),
+	])
+)).play;
+);

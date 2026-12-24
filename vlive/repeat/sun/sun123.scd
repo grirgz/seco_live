@@ -2075,11 +2075,11 @@ SynthDef(\funfmbass6, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 Pdef(\part, Pdef(\zedpart, 
 	Ppar([
 		Pbind(
-			\fspread, Pseg(Pseq([0.01,40],inf),8,\exp).trace,
+			\fspread, Pseg(Pseq([0.01,40],inf),16,\exp).trace,
 			//\fspread, Pseg(Pseq([1,0.01,40],inf),8,\exp).trace,
 			//\fspread, 0.101,
-			\modAmp, Pseg(Pseq([1,48001],inf),8,\exp),
-			\modAmp, 128*1.2 * Pkey(\freq),
+			\modAmp, Pseg(Pseq([1,16001],inf),8,\exp),
+			//\modAmp, 128*1.2 * Pkey(\freq),
 			\amp, 0.1/2,
 		) <>
 		Pbind(\instrument, \funfmbass6) <> Pdef(\funfmbassBase)

@@ -36,7 +36,23 @@ SynthDef(\bassbla, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
 	sig = Pan2.ar(sig, pan, amp);
 	Out.ar(out, sig);
 }).add;
-)
+SynthDef(\pulsepad, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
+	var sig;
+	var sig1, sig2, sig3, sig4, sig5, sig6, sig7, sig8;
+	var env1, env2, env3, env4, env5, env6, env7, env8;
+	var mod1, mod2, mod3, mod4, mod5, mod6, mod7, mod8;
+	mod1 = SinOsc.ar(freq/2) * 40;
+	sig1 = LFPulse.ar(freq + mod1 * ((0..7)/7 - 0.5 * \fspread.kr(0.02) + 1)).bipolar;
+	sig2 = LFPulse.ar(freq/2 + mod1 * ((0..7)/7 - 0.5 * \fspread.kr(0.02) + 1)).bipolar;
+	sig3 = LFPulse.ar(freq + mod1) * EnvGen.kr(Env([0,1,0],[0.01,0.08]), Impulse.kr((freq % 4 )));
+	sig = sig1 + ( sig2 * 0.3) + sig3  /2;
+	env1 = EnvGen.kr(\lpenv.kr(Env([0,1,0],[0.4,1.8])), 1);
+	sig = RLPF.ar(sig, \lpf.kr(1000) * (env1 * \lpenvamt.kr(3.2) + 1), \rq.kr(0.5));
+	sig = sig * EnvGen.kr(\adsr.kr(Env.adsr(0.1,0.1,0.8,0.1)), gate, doneAction:2);
+	sig = Splay.ar(sig, \spread.kr(0.8), amp, pan);
+	Out.ar(out, sig);
+}).add;
+);
 
 (
 Pdef(\part, Pdef(\zedpart, 
@@ -439,6 +455,7 @@ Pdef(\part, Pdef(\zedpart,
 
 
 (
+// with drums and fmline2-fx
 Pdef(\part, Pdef(\zedpart, 
 	Ppar([
 		Pbind(
@@ -491,6 +508,8 @@ Pdef(\part, Pdef(\zedpart,
 				[4,7,11,4+12],
 				[2,5,9,0+12],
 				[2,7,11,2+12],
+				[2,5,9,0+12],
+				[2,7,11,2+12],
 				//[5,9,12,5+12],
 			],inf).stutter(4),
 			\strum, 0.25,
@@ -526,7 +545,7 @@ Pdef(\part, Pdef(\zedpart,
 		Pbind(
 			\instrument, \sh101,
 			\note, Pseq([
-				0, 4, 0, 4, 2, 7,
+				0, 4, 0, 4, 2, 7, 0, 4,
 			],inf).stutter(8*4),
 			\octave, 3,
 			\lpf, 200,
@@ -546,18 +565,255 @@ Pdef(\part, Pdef(\zedpart,
 		Pbind(
 			\instrument, \fmline2,
 			\note, Pseq([
-				0, 4, 0, 4, 2, 7,
+				0, 4, 0, 4, 2, 7, 2, 7,
 			],inf).stutter(1),
+			\octave, 6,
 			\isRest, Pseq([
 				1,0,
 			],inf).coin.not,
 			\dur, 4,
-			\amp, 0.1,
+			\amp, 0.1/4,
+			\adsr, Pseq([
+				[ Env.adsr(1.1,0.1,0.8,3.1) ],
+			],inf),
+			\out, BusDef(\fmline, \audio),
+		),
+		Pmono(\fx_freeverb2,
+			\inbus, BusDef(\fmline, \audio),
+			\addAction, \addToTail,
+			\room, 2,
+			\mix, 0.3,
+			\lag, 0.0009,
+			\dur, 1,
+			\out, BusDef(\fmline2, \audio),
+		),
+		Pmono(\fx_rlpfrhpf,
+			\inbus, BusDef(\fmline2, \audio),
+			\addAction, \addToTail,
+			\hpf, PmodEnv(Pseq([100,2000,4000],1), 16, \exp).loop,
+			\lpf, PmodEnv(Pseq([10000,4000,8000],1), 16, \exp).loop,
+			\lag, 0.0009,
+			\dur, 1,
 		),
 	])
 )).play;
 );
 
+(
+// new bass
+Pdef(\part, Pdef(\zedpart, 
+	Ppar([
+		Pbind(
+			\instrument, \playersec,
+			\bufnum, ~buflib.kick[409].value,
+			\bufnum, ~buflib.kick[1488].value,
+			//\bufnum, ~buflib.kick[36].value,
+			//\bufnum, ~buflib.kick[~buflib.kick.size.rand.debug("k")].value,
+			\isRest, Pseq([
+				1,0,0,0, 1,0,0,0,
+			],inf).coin.not,
+			\dur, 1/8,
+			\gain, 0.07,
+		),
+		Pbind(
+			\instrument, \playersec,
+			\bufnum, ~buflib.hat[627].value,
+			\bufnum, ~buflib.hat[1576].value,
+			\bufnum, ~buflib.hat[1667].value,
+			//\bufnum, ~buflib.hat[~buflib.hat.size.rand.debug("h")].value,
+			\isRest, Pseq([
+				0,0,1,0, 0,0,1,0,
+			],inf).coin.not,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.2) ],
+			],inf),
+			\dur, 1/8,
+			\gain, 0.11,
+		),
+		Pbind(
+			\instrument, \playersec,
+			\bufnum, ~buflib.hat[1038].value,
+			\bufnum, ~buflib.hat[1630].value,
+			//\bufnum, ~buflib.hat[~buflib.hat.size.rand.debug("h")].value,
+			\isRest, Pseq([
+				1,0,1,0, 1,1,0,1,
+				1,0,1,0, 1,1,0,1,
+				1,0,1,0, 1,1,0,1,
+				1,1,0,1, 1,0,1,1,
+			],inf).coin.not,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
+			\dur, 1/8,
+			\gain, 0.11,
+		),
+		Pbind(
+			\instrument, \playersec,
+			\bufnum, ~buflib.hat[1064].value,
+			\bufnum, ~buflib.hat[961].value,
+			//\bufnum, ~buflib.hat[~buflib.hat.size.rand.debug("h")].value,
+			\isRest, Pseq([
+				1,1,1,1, 1,1,1,1,
+			],inf).coin.not,
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.1) ],
+			],inf),
+			\dur, 1/8,
+			\gain, 0.08 * Pseq([
+				0.5,0.7,0.4,1,
+			],inf),
+			\isRest, true,
+		),
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				[0,4,7,12],
+				[4,7,11,4+12],
+				[0,4,7,12],
+				[4,7,11,4+12],
+				[2,5,9,0+12],
+				[2,7,11,2+12],
+				[2,5,9,0+12],
+				[2,7,11,2+12],
+			],inf).stutter(4),
+			\strum, 0.25,
+			\octave, 5,
+			\envamt, PmodEnv(Pseq([9,2,8],1), 8).loop,
+			\lpadsr, Pseq([
+				[ Env.adsr(0.1,0.1,0.8,3.1) ],
+			],inf),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.04,0.3,1.1) ],
+			],inf),
+			\lpf, PmodEnv(Pseq([100,1000],1), 32,\exp).loop,
+			\legato, 0.4,
+			\dur, 1,
+			\amp, 0.1/4,
+			\out, BusDef(\fill, \audio),
+		),
+		Pmono(\fx_flanger,
+			\flangefreq, 1/8/4/~t,
+			\fb, 0.60000000149012,
+			\maxdelay, 0.19999999552965,
+			\lfomul, 0.10099999997764826,
+			\delay, 0.01049999998882413,
+			\mix, 0.3,
+			\gain, 1.0,
+			\adsr, [ Env([ 0.0, 1.0, 1.0, 0.0 ], [ 0.10000000149012, 0.0, 0.10000000149012 ], [ -4.0, -4.0, -4.0 ], 2.0) ],
+			\inbus, BusDef(\fill, \audio),
+			\addAction, \addToTail,
+			\lag, 0.0009,
+			\dur, 1,
+		),
+		
+		Pbind(
+			\instrument, \sh101,
+			\note, Pseq([
+				0, 4, 0, 4, 2, 7, 0, 4,
+			],inf).stutter(8*4),
+			\octave, 3,
+			\lpf, 200 * Pseg(Pseq([1,2],1),32,\exp).loop,
+			\legato, Pseq([
+
+				Pseq([
+					4,0,0,0, 0,0,2,0,
+					1,0,1,0, 0,0,0,0,
+					3,0,0,1, 0,0,2,0,
+					1,0,1,0, 0,0,0,1,
+					
+					2,0,1,1, 1,1,2,0,
+					1,0,1,0, 0,0,1,0,
+					1,2,0,1, 0,0,2,0,
+					1,0,1,0, 0,0,0,1,
+				],3),
+
+				4,0,0,0, 0,0,2,0,
+				1,0,1,0, 0,0,0,0,
+				4,0,0,0, 0,0,2,0,
+				1,0,1,0, 0,0,2,0,
+
+				0,0,2,0, 0,0,2,0,
+				2,0,1,0, 1,0,2,0,
+				0,1,2,0, 0,0,2,0,
+				2,0,1,0, 1,0,2,0,
+			],inf)*0.95,
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\adsr, Pseq([
+				[ Env.adsr(0.01,0.1,0.8,0.2) ],
+			],inf),
+			\isRest, Pfunc({ arg ev; ev[\legato] <= 0 }),
+			\dur, 1/8,
+			\amp, 0.071,
+		),
+		Pbind(
+			\instrument, \fmline2,
+			\note, Pseq([
+				0, 4, 0, 4, 2, 7, 2, 7,
+			],inf).stutter(1),
+			\octave, 6,
+			\isRest, Pseq([
+				1,0,
+			],inf).coin.not,
+			\dur, 4,
+			\amp, 0.1/4,
+			\adsr, Pseq([
+				[ Env.adsr(1.1,0.1,0.8,3.1) ],
+			],inf),
+			\out, BusDef(\fmline, \audio),
+		),
+		Pmono(\fx_freeverb2,
+			\inbus, BusDef(\fmline, \audio),
+			\addAction, \addToTail,
+			\room, 2,
+			\mix, 0.3,
+			\lag, 0.0009,
+			\dur, 1,
+			\out, BusDef(\fmline2, \audio),
+		),
+		Pmono(\fx_rlpfrhpf,
+			\inbus, BusDef(\fmline2, \audio),
+			\addAction, \addToTail,
+			\hpf, PmodEnv(Pseq([100,2000,4000],1), 16, \exp).loop,
+			\lpf, PmodEnv(Pseq([10000,4000,8000],1), 16, \exp).loop,
+			\lag, 0.0009,
+			\dur, 1,
+		),
+		Pbind(
+			\instrument, \pulsepad,
+			\note, Pseq([
+				[0,4,7,12],
+				[4,7,11,4+12],
+				[0,4,7,12],
+				[4,7,11,4+12],
+				[2,5,9,0+12],
+				[2,7,11,2+12],
+				[2,5,9,0+12],
+				[2,7,11,2+12],
+			],inf).stutter(16*2),
+			\octave, 6,
+			\fspread, Pseg(Pseq([0.001,0.05,0.02],1),2, \exp).loop,
+			\adsr, Pseq([
+				[ Env.adsr(1.1,0.1,0.8,1/~t) ],
+			],inf),
+			\lpenvamt, Pseg(Pseq([1,11],1),32).loop,
+			\dur, 1/8,
+			\amp, 0.1/4,
+			\out, BusDef(\pul, \audio),
+		),
+		Pmono(\fx_freeverb2fil,
+			\inbus, BusDef(\pul, \audio),
+			\addAction, \addToTail,
+			\room, 2,
+			\wetlpf, 10000,
+			\lpf, 18000,
+			\hpf, PmodEnv(Pseq([100,2000,400,4000,1000],1), 8, \exp).loop,
+			\fmix, 1,
+			\lag, 0.0009,
+			\dur, 1,
+		),
+	])
+)).play;
+);
 
 (
 SynthDef(\fmline2, { arg out=0, gate=1, amp=0.1, pan=0, freq=200;
